@@ -45,7 +45,7 @@ void loop() {
     DigiKeyboard.delay(800);
     DigiKeyboard.print(F("notepad"));
     DigiKeyboard.sendKeyStroke(KEY_ENTER);
-    DigiKeyboard.delay(2500);
+    DigiKeyboard.delay(3000);   // Notepad launch time
 
     // Awareness message
     line(F("=== ULTRON SECURITY AWARENESS TEST ==="));
