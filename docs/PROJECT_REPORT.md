@@ -16,7 +16,7 @@
 
 ## Abstract
 
-ULTRON is a low-cost USB security awareness tool built on a Digispark ATtiny85. The device enumerates as a standard USB HID keyboard and, when plugged into a Windows computer, opens Notepad and types a short awareness message. It then launches a local PowerShell script that displays an “Unknown USB Device Detected” warning, measures how long the user takes to acknowledge it, asks a password-awareness question, and generates a local log and an organization-level HTML report. The project demonstrates how a seemingly harmless USB device can act as a keyboard and run commands, while keeping all data on the test machine. The firmware uses 3,420 bytes (51%) of the 6,650-byte flash and 83 bytes of RAM, leaving room for future extensions. No passwords are captured and no data is transmitted over the network.
+ULTRON is a low-cost USB security awareness tool built on a Digispark ATtiny85. The device enumerates as a standard USB HID keyboard and, when plugged into a Windows computer, opens Notepad and types a short awareness message. It then launches a local PowerShell script that displays an “Unknown USB Device Detected” warning, measures how long the user takes to acknowledge it, asks a password-awareness question, and generates a local log and an organization-level HTML report. The project demonstrates how a seemingly harmless USB device can act as a keyboard and run commands, while keeping all data on the test machine. The firmware uses 3,612 bytes (54%) of the 6,650-byte flash and 83 bytes of RAM, leaving room for future extensions. No passwords are captured and no data is transmitted over the network.
 
 **Keywords:** USB HID, BadUSB, security awareness, Digispark, ATtiny85, PowerShell, human risk.
 
@@ -128,13 +128,14 @@ The Digispark has no mass storage, so the host script is deployed once to `C:\Us
 
 ### 6.1 Firmware
 
-- **Board:** Digispark ATtiny85, 16 MHz.
+- **Board:** Digispark ATtiny85, 16.5 MHz (V-USB clock).
 - **Library:** `DigiKeyboard` (software USB HID).
-- **Flash usage:** 3,420 bytes (51% of 6,650 bytes).
+- **Flash usage:** 3,612 bytes (54% of 6,650 bytes).
 - **RAM usage:** 83 bytes (16% of 512 bytes).
 - **Strings:** stored in flash with `F()` to conserve RAM.
 - **Typing:** `DigiKeyboard.print()` and `sendKeyStroke(KEY_ENTER)`.
 - **LED:** pin 1, active high.
+- **Watchdog:** disabled in `.init3` before constructors; long delays are split into 100 ms steps that call `wdt_reset()`. This prevents a bootloader-left watchdog from resetting the sketch during USB enumeration or the 2.5-3 s Notepad wait.
 
 The firmware uses a one-shot `sent` flag so the payload runs once per power cycle. `DigiKeyboard.delay()` is used instead of `delay()` to keep the USB connection alive.
 
@@ -174,6 +175,8 @@ Key functions:
 | Test PC | Windows 11 Pro |
 | Hardware | Digispark ATtiny85 clone, red on-board LED |
 | Bootloader | micronucleus 2.6, firmware 1.6 |
+| Clock | 16.5 MHz (V-USB); 16 MHz "No USB" will not enumerate |
+| Host port | Native USB-A or powered USB-C hub/dock; phone OTG dongles are not reliable |
 | Host | Windows PowerShell 5.1 |
 | Deployment | `C:\Users\Public\Ultron\` |
 
@@ -191,6 +194,8 @@ Key functions:
 | 8 | Report | HTML opens with logo and summary | PASS |
 | 9 | LED normal | Slow red blink after payload | PASS |
 | 10 | No network | No outbound connections | PASS |
+
+> **Hardware note:** Tests 3-10 were exercised end-to-end with the live host script. Tests 1-2 and 9 require a stable USB-A host connection. On a USB-C-only laptop using a phone OTG dongle, the Digispark bootloader can enumerate repeatedly while the sketch is power-cycled during HID enumeration. Use a native USB-A port or a powered USB-C hub/dock for the hardware demo. The firmware itself was compiled and flashed successfully (3,612 bytes, 100% write).
 
 ### 7.3 Sample result (test mode)
 

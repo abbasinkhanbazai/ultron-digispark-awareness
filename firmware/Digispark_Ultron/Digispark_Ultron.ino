@@ -11,9 +11,28 @@
  */
 
 #include "DigiKeyboard.h"
+#include <avr/wdt.h>
+
+// Disable the watchdog before any constructors run. The Digispark
+// bootloader can leave it enabled, which resets long-running sketches.
+void wdt_init(void) __attribute__((section(".init3")));
+void wdt_init(void) {
+  MCUSR = 0;
+  wdt_disable();
+}
 
 const int LED = 1;
 bool sent = false;
+
+// Delay in small steps so the watchdog is fed even if WDTON is fused.
+void safeDelay(long ms) {
+  while (ms > 0) {
+    wdt_reset();
+    long step = (ms > 100) ? 100 : ms;
+    DigiKeyboard.delay(step);
+    ms -= step;
+  }
+}
 
 void line(const __FlashStringHelper *s) {
   DigiKeyboard.print(s);
@@ -37,15 +56,15 @@ void loop() {
   if (!sent) {
     sent = true;
 
-    DigiKeyboard.delay(2500);   // wait for USB enumeration
+    safeDelay(2500);            // wait for USB enumeration
     alertBlink();               // red LED alert
 
     // Open Notepad
     DigiKeyboard.sendKeyStroke(KEY_R, MOD_GUI_LEFT);
-    DigiKeyboard.delay(800);
+    safeDelay(800);
     DigiKeyboard.print(F("notepad"));
     DigiKeyboard.sendKeyStroke(KEY_ENTER);
-    DigiKeyboard.delay(3000);   // Notepad launch time
+    safeDelay(3000);            // Notepad launch time
 
     // Awareness message
     line(F("=== ULTRON SECURITY AWARENESS TEST ==="));
@@ -62,11 +81,11 @@ void loop() {
     line(F("Ultron_log.txt for this awareness test."));
     line(F(""));
     line(F("A security warning will appear in a moment..."));
-    DigiKeyboard.delay(900);
+    safeDelay(900);
 
     // Launch the local warning + report script (hidden console)
     DigiKeyboard.sendKeyStroke(KEY_R, MOD_GUI_LEFT);
-    DigiKeyboard.delay(800);
+    safeDelay(800);
     DigiKeyboard.print(F("powershell -NoP -EP Bypass -W Hidden -File C:\\Users\\Public\\Ultron\\Ultron_Check.ps1"));
     DigiKeyboard.sendKeyStroke(KEY_ENTER);
   }
@@ -75,5 +94,5 @@ void loop() {
   digitalWrite(LED, HIGH);
   DigiKeyboard.delay(150);
   digitalWrite(LED, LOW);
-  DigiKeyboard.delay(1850);
+  safeDelay(1850);
 }

@@ -80,9 +80,13 @@ Expected: `ULTRON deployed to C:\Users\Public\Ultron`
 powershell -ExecutionPolicy Bypass -File .\tools\flash_ultron.ps1
 ```
 
-When micronucleus prints **“Please plug in the device”**, unplug and replug the Digispark. Expected: `Micronucleus done. Thank you!`
+When micronucleus prints **“Please plug in the device”**, unplug and replug the Digispark. Expected: `Micronucleus done. Thank you!` and **writing: 100% complete**.
 
-Using Arduino IDE instead: open `firmware/Digispark_Ultron/Digispark_Ultron.ino`, select **Digistump AVR → Digispark** (ATtiny85), select any COM port, click Upload, and replug when prompted. The “Could not detect the port after the upload” message is normal for Digispark — it has no serial port.
+The helper deliberately flashes **without `--run`**. After the write finishes, unplug the board, wait 5 seconds, and plug it back in. That power-cycle starts the sketch. (On some clones `--run` returns `Run error: Input/output error`; the write is usually fine, but a replug is the reliable way to start the app.)
+
+Use a **native USB-A port** or a **powered USB-C hub/dock**. Cheap phone OTG dongles can enumerate the bootloader but power-cycle the board during HID enumeration. If the board only appears as **Digispark Bootloader** and never as **DigiKey**, change the port/hub before changing the code.
+
+Using Arduino IDE instead: open `firmware/Digispark_Ultron/Digispark_Ultron.ino`, select **Digistump AVR → Digispark** (ATtiny85), set **Tools → Clock → 16.5 MHz - For V-USB**, select any COM port, click Upload, and replug when prompted. The “Could not detect the port after the upload” message is normal for Digispark — it has no serial port.
 
 ### 3. Run the demo
 
@@ -120,7 +124,7 @@ powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1 -TestMode -NoOpen
 Ultron-Digispark/
 ├── firmware/
 │   └── Digispark_Ultron/
-│       └── Digispark_Ultron.ino     # 3.4 KB sketch, 83 B RAM
+│       └── Digispark_Ultron.ino     # 3.6 KB sketch, 83 B RAM
 ├── host/
 │   ├── Ultron_Check.ps1             # warning, timer, log, report
 │   ├── Deploy_Ultron.ps1            # one-time deployment
@@ -144,7 +148,7 @@ Ultron-Digispark/
 
 | Metric | Result |
 |---|---|
-| Firmware size | **3,420 bytes (51%)** of 6,650 bytes |
+| Firmware size | **3,612 bytes (54%)** of 6,650 bytes |
 | RAM usage | **83 bytes (16%)** of 512 bytes |
 | HID compatibility | Windows 10/11, Linux, macOS (no driver) |
 | Host dependencies | Windows PowerShell 5.1+, .NET Windows Forms |
@@ -174,6 +178,8 @@ A sample report is available at [`docs/sample/Ultron_Report.html`](docs/sample/U
 - BIOS/UEFI is not supported — the OS must be fully booted.
 - Some antivirus/EDR products flag HID automation. This is expected; the demo is authorized and local-only.
 - The LED is the on-board red LED on pin 1 (common on Digispark clones).
+- **USB-C-only laptops:** use a powered USB-C hub/dock with a USB-A port. Phone OTG dongles often power-cycle low-speed V-USB devices; the bootloader may appear while the sketch does not stay connected.
+- The firmware disables the watchdog at boot (`.init3`) and feeds it during long delays. If the board resets every ~5 seconds, check the USB power/adapter and connector before changing the sketch.
 
 ---
 

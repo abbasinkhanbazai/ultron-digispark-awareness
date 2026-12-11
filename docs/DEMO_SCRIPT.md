@@ -31,4 +31,10 @@
 
 **If the hardware fails**
 
-Run the rehearsal: `powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1`
+- First check the port: use a native USB-A port or a powered USB-C hub/dock. Phone OTG dongles can enumerate the bootloader but power-cycle the board during HID enumeration.
+- Run the host-side rehearsal (warning, timer, password question, log, report):
+  `powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1`
+- For a completely no-hardware run, generate the sample flow without pop-ups:
+  `powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1 -TestMode`
+  Then show `docs\sample\Ultron_Report.html` and explain the firmware/flash log.
+- Do not debug the adapter in front of the audience; switch to the host-side demo and keep the 3-minute flow moving.

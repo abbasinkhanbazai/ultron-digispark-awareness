@@ -35,7 +35,7 @@ if (Test-Path $build) { Remove-Item $build -Recurse -Force }
 "micronucleus: $mn" | Out-File $log -Append -Encoding utf8
 
 $ErrorActionPreference = 'Continue'
-& $cli compile --fqbn digistump:avr:digispark-tiny --build-path $build $sketch 2>&1 |
+& $cli compile --fqbn 'digistump:avr:digispark-tiny:clock=clock165' --build-path $build $sketch 2>&1 |
     Tee-Object -FilePath $log -Append
 $compileCode = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
@@ -57,9 +57,20 @@ if (-not $isAdmin) { Write-Warning 'Not running as Administrator. If flashing fa
 Write-Host ''
 Write-Host '>>> Replug the Digispark now. Waiting for bootloader...' -ForegroundColor Yellow
 $ErrorActionPreference = 'Continue'
-& $mn --no-ansi --run --timeout $TimeoutSeconds $hex 2>&1 |
+# Do NOT pass --run: on some clones the run command returns an I/O error.
+# A physical replug after a successful 100% write starts the sketch reliably.
+& $mn --no-ansi --timeout $TimeoutSeconds $hex 2>&1 |
     Tee-Object -FilePath $log -Append
 $code = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 "Micronucleus exit code: $code" | Out-File -FilePath $log -Append -Encoding utf8
+
+if ($code -eq 0) {
+    Write-Host ''
+    Write-Host 'Flash written successfully (100%).' -ForegroundColor Green
+    Write-Host 'Now UNPLUG the Digispark, wait 5 seconds, and PLUG IT BACK IN.' -ForegroundColor Yellow
+    Write-Host 'That power-cycle starts the ULTRON sketch.' -ForegroundColor Yellow
+} else {
+    Write-Warning "Micronucleus exit code $code. See $log"
+}
 $code

@@ -29,9 +29,13 @@ A2. Open Arduino IDE > File > Preferences > Additional Boards Manager URLs
 
 A3. Tools > Board > Boards Manager > search "Digistump AVR" > Install 1.7.5.
 
-A4. Select the board:
+A4. Select the board AND clock:
     Tools > Board > Digistump AVR > Digispark
-    (ATtiny85, 16 MHz - do NOT select Digispark Pro)
+    Tools > Clock > 16.5 MHz - For V-USB
+    (do NOT select Digispark Pro; 16 MHz "No USB" will not type)
+
+    This is critical: DigiKeyboard/V-USB only enumerates as a keyboard
+    when the sketch is compiled for 16.5 MHz.
 
 A5. Install the bootloader driver (Windows, once):
     Open this folder:
@@ -90,24 +94,32 @@ C3. Expected output:
     > Device is found!
     > Device has firmware version 1.6
     > Available space for user applications: 6012 bytes
+    writing: 100% complete
     >> Micronucleus done. Thank you!
+    Flash written successfully (100%).
+
+    The helper flashes WITHOUT --run. After the write finishes, unplug the
+    Digispark, wait 5 seconds, and plug it back in. That power-cycle starts
+    the sketch. Do not reflash just because the board sits in bootloader mode
+    after the write.
 
     If you see:
     >> Run error: Input/output error has occured ...
-    the code was still written. Unplug and replug the board; the new
-    program starts automatically.
+    this happens with --run or Arduino IDE. The write is usually complete;
+    unplug/replug to start the app.
 
 C4. Compile-only check (no board needed):
 
     powershell -ExecutionPolicy Bypass -File .\tools\flash_ultron.ps1 -CompileOnly
 
     Expected:
-    Sketch uses 3420 bytes (51%) of program storage space. Maximum is 6650 bytes.
+    Sketch uses 3612 bytes (54%) of program storage space. Maximum is 6650 bytes.
     Global variables use 83 bytes (16%) of dynamic memory, leaving 429 bytes.
 
 C5. Alternative: Arduino IDE
     - Open firmware\Digispark_Ultron\Digispark_Ultron.ino
     - Tools > Board > Digistump AVR > Digispark
+    - Tools > Clock > 16.5 MHz - For V-USB   <-- MUST
     - Tools > Port > select any available COM port (Digispark has no real port)
     - Click Upload
     - Replug when the console says "Please plug in the device"
@@ -122,7 +134,10 @@ C5. Alternative: Arduino IDE
 
 D1. Close Notepad and any unsaved work on the test PC.
 
-D2. Plug the Digispark into a free USB port (preferably USB 2.0, no hub).
+D2. Plug the Digispark into a free USB-A port (USB 2.0 preferred). If the
+    laptop is USB-C only, use a powered USB-C hub/dock with a USB-A port.
+    Avoid charge-only phone OTG dongles: they can enumerate the bootloader
+    but power-cycle the board during HID enumeration.
 
 D3. Wait about 3 seconds. The red LED fast-blinks, then Notepad opens and
     types the awareness message.
@@ -222,14 +237,22 @@ H1. "Could not detect the port after the upload"
 
 H2. "Device search timed out"
     - The board was not replugged within the window.
-    - Try another USB port (USB 2.0 preferred).
-    - Avoid USB hubs and docking stations.
+    - Try another USB-A port (USB 2.0 preferred). For flashing, a direct
+      port is best; if the laptop is USB-C only, use a good USB-C hub/dock.
+    - Avoid unpowered phone OTG dongles and charge-only adapters.
     - Run PowerShell as Administrator.
     - Reinstall the libusb-win32 bootloader driver (Part A5).
 
 H3. "Run error: Input/output error has occured"
-    The write already finished. Unplug and replug the Digispark; the sketch
-    starts automatically. Do not reflash unless the LED stays off.
+    This is normal with --run or Arduino IDE; the write is usually complete.
+    Unplug the Digispark, wait 10 seconds, then plug it back in; the sketch
+    starts automatically. The project helper flashes WITHOUT --run, so it
+    should end cleanly at 100% and then ask you to replug.
+
+    If the bootloader stays stuck (board still shows as "Digispark Bootloader"
+    and micronucleus cannot find it), open PowerShell as Administrator and run:
+      pnputil /restart-device "USB\VID_16D0&PID_0753\<your-instance>"
+    That power-cycles the USB device and starts the app.
 
 H4. Notepad does not open
     - Check that Win+R is not blocked by policy.
@@ -263,6 +286,30 @@ H9. Antivirus flags the HID automation
     Expected for USB HID testing tools. Use only on authorized lab/test
     machines. Add the project folder to exclusions only if your lab policy
     allows it.
+
+H10. Board runs but Windows does not see a keyboard / Notepad does not open
+    - Almost always the clock: Tools > Clock > 16.5 MHz - For V-USB.
+    - CLI users must compile with:
+      --fqbn digistump:avr:digispark-tiny:clock=clock165
+    - After flashing, check Device Manager for "DigiKey" (VID_16C0 / PID_27DB).
+    - If the device is absent, the sketch is running but USB HID did not
+      enumerate; recompile with clock165 and flash again.
+
+H11. USB-C-only laptop / board only shows "Digispark Bootloader"
+    - Use a powered USB-C hub/dock with a USB-A port; plug the board there.
+    - Phone OTG dongles often power-cycle low-speed V-USB devices.
+    - Test the dongle with a normal USB mouse: if the mouse does not work,
+      the dongle is charge-only or faulty.
+    - Try a USB 2.0 extension cable, flip the USB-C plug, and try another
+      Type-C port.
+    - The best test is a native USB-A port on another PC.
+
+H12. Board resets every ~5 seconds / only connect-disconnect sounds
+    - The firmware disables the watchdog at boot and feeds it during long
+      delays, so this is usually USB power/adapter or a loose connector.
+    - Use a powered hub, a different cable, or another PC.
+    - After a no-run flash the board intentionally waits in the bootloader;
+      unplug, wait 5 seconds, and replug to start the sketch.
 
 ------------------------------------------------------------------------------
  PART I - SAFETY RULES (READ BEFORE THE DEMO)
