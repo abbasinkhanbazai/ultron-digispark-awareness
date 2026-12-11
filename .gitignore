@@ -1,0 +1,24 @@
+# Build / flash artifacts
+*.hex
+*.elf
+*.eep
+build/
+ultron_build/
+flash.log
+ultron_flash.log
+
+# Local test output (sample output is committed separately)
+/Ultron_log.txt
+/Ultron_results.csv
+/Ultron_Report*.html
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Keep the documented sample files
+!docs/sample/Ultron_log.txt
+!docs/sample/Ultron_results.csv
+!docs/sample/Ultron_Report.html

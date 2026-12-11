@@ -1,0 +1,281 @@
+==============================================================================
+ ULTRON - USB HID SECURITY AWARENESS TEST
+ TEAM ULTRON | IBA KARACHI
+ STEP-BY-STEP COMMANDS (SUBMISSION COPY)
+==============================================================================
+
+PROJECT PATH
+------------
+%USERPROFILE%\Projects\Ultron-Digispark
+
+GITHUB REPO
+-----------
+https://github.com/abbasinkhanbazai/ultron-digispark-awareness
+
+TEST MACHINE
+------------
+Windows 10/11, Windows PowerShell 5.1, Digispark ATtiny85 (red on-board LED)
+
+------------------------------------------------------------------------------
+ PART A - INSTALL THE ARDUINO / DIGISTUMP TOOLCHAIN (once)
+------------------------------------------------------------------------------
+
+A1. Install Arduino IDE 2.x from:
+    https://www.arduino.cc/en/software
+
+A2. Open Arduino IDE > File > Preferences > Additional Boards Manager URLs
+    and add:
+    http://digistump.com/package_digistump_index.json
+
+A3. Tools > Board > Boards Manager > search "Digistump AVR" > Install 1.7.5.
+
+A4. Select the board:
+    Tools > Board > Digistump AVR > Digispark
+    (ATtiny85, 16 MHz - do NOT select Digispark Pro)
+
+A5. Install the bootloader driver (Windows, once):
+    Open this folder:
+    %LOCALAPPDATA%\Arduino15\packages\digistump\tools\micronucleus\2.6\Digistump_Drivers
+    Run Install_Drivers.exe as Administrator.
+    If the board shows as "Unknown Device", use Zadig:
+    - Options > List All Devices
+    - Select "Digispark Bootloader" (VID 16D0 / PID 0753)
+    - Choose libusb-win32
+    - Click Install Driver
+
+    Why libusb-win32: micronucleus 2.6 uses libusb0. WinUSB can make the
+    bootloader invisible to the uploader.
+
+------------------------------------------------------------------------------
+ PART B - DEPLOY THE HOST FILES (once per test PC)
+------------------------------------------------------------------------------
+
+B1. Open PowerShell and go to the project:
+
+    cd "$env:USERPROFILE\Projects\Ultron-Digispark"
+
+B2. Deploy:
+
+    powershell -ExecutionPolicy Bypass -File .\host\Deploy_Ultron.ps1
+
+    Expected output:
+    ULTRON deployed to C:\Users\Public\Ultron
+
+B3. Verify:
+
+    Get-ChildItem C:\Users\Public\Ultron
+
+    Expected files:
+    Ultron_Check.ps1
+    Run_Demo.ps1
+    Ultron.png
+
+------------------------------------------------------------------------------
+ PART C - COMPILE AND FLASH THE DIGISPARK
+------------------------------------------------------------------------------
+
+C1. Compile + flash with the helper:
+
+    cd "$env:USERPROFILE\Projects\Ultron-Digispark"
+    powershell -ExecutionPolicy Bypass -File .\tools\flash_ultron.ps1
+
+C2. When you see:
+
+    > Please plug in the device (will time out in 120 seconds) ...
+
+    Unplug the Digispark and plug it back in immediately.
+
+C3. Expected output:
+
+    > Device is found!
+    > Device has firmware version 1.6
+    > Available space for user applications: 6012 bytes
+    >> Micronucleus done. Thank you!
+
+    If you see:
+    >> Run error: Input/output error has occured ...
+    the code was still written. Unplug and replug the board; the new
+    program starts automatically.
+
+C4. Compile-only check (no board needed):
+
+    powershell -ExecutionPolicy Bypass -File .\tools\flash_ultron.ps1 -CompileOnly
+
+    Expected:
+    Sketch uses 3420 bytes (51%) of program storage space. Maximum is 6650 bytes.
+    Global variables use 83 bytes (16%) of dynamic memory, leaving 429 bytes.
+
+C5. Alternative: Arduino IDE
+    - Open firmware\Digispark_Ultron\Digispark_Ultron.ino
+    - Tools > Board > Digistump AVR > Digispark
+    - Tools > Port > select any available COM port (Digispark has no real port)
+    - Click Upload
+    - Replug when the console says "Please plug in the device"
+
+    Note: "Could not detect the port after the upload" is a known Arduino IDE 2
+    warning for Digispark. It does not mean the upload failed. Select any COM
+    port to silence it, and always replug during the upload window.
+
+------------------------------------------------------------------------------
+ PART D - RUN THE DEMO
+------------------------------------------------------------------------------
+
+D1. Close Notepad and any unsaved work on the test PC.
+
+D2. Plug the Digispark into a free USB port (preferably USB 2.0, no hub).
+
+D3. Wait about 3 seconds. The red LED fast-blinks, then Notepad opens and
+    types the awareness message.
+
+D4. The "UNKNOWN USB DEVICE DETECTED" warning appears. Click OK.
+    The response time is measured from the moment the warning appears.
+
+D5. Answer the password-awareness question:
+    - No  = PASS (correct behaviour)
+    - Yes = FAIL (the script shows an educational warning)
+
+D6. The report opens in the browser. Files created on the Desktop:
+
+    Ultron_log.txt
+    Ultron_results.csv
+    Ultron_Report.html
+
+D7. LED behaviour:
+    - Fast red blink  = alert (just plugged in)
+    - Slow red blink  = normal / idle (2-second cycle)
+
+------------------------------------------------------------------------------
+ PART E - MANUAL TEST / REHEARSAL (no hardware)
+------------------------------------------------------------------------------
+
+E1. Full interactive demo:
+
+    powershell -ExecutionPolicy Bypass -File C:\Users\Public\Ultron\Run_Demo.ps1
+
+E2. Non-interactive test (no pop-ups, sample data):
+
+    powershell -ExecutionPolicy Bypass -File C:\Users\Public\Ultron\Run_Demo.ps1 -TestMode -NoOpen
+
+E3. Project copy of the same test:
+
+    cd "$env:USERPROFILE\Projects\Ultron-Digispark"
+    powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1 -TestMode -NoOpen
+
+E4. Custom output folder (useful for practice runs):
+
+    powershell -ExecutionPolicy Bypass -File .\host\Run_Demo.ps1 -TestMode -NoOpen -OutputDir $env:TEMP\ultron_test
+
+------------------------------------------------------------------------------
+ PART F - VERIFY THE OUTPUT
+------------------------------------------------------------------------------
+
+F1. Read the log:
+
+    Get-Content "$env:USERPROFILE\Desktop\Ultron_log.txt"
+
+F2. Show the CSV results:
+
+    Import-Csv "$env:USERPROFILE\Desktop\Ultron_results.csv" | Format-Table -AutoSize
+
+F3. Open the report:
+
+    Start-Process "$env:USERPROFILE\Desktop\Ultron_Report.html"
+
+F4. Confirm the log contains:
+    - Timestamp
+    - Hostname
+    - User
+    - Response time and grade
+    - Password awareness result (PASS/FAIL)
+    - Overall result and risk level
+
+------------------------------------------------------------------------------
+ PART G - GITHUB (REPRODUCIBLE STEPS)
+------------------------------------------------------------------------------
+
+G1. The repository is already created:
+    https://github.com/abbasinkhanbazai/ultron-digispark-awareness
+
+G2. If you need to recreate it from scratch:
+
+    cd "$env:USERPROFILE\Projects\Ultron-Digispark"
+    git init
+    git add .
+    git commit -m "ULTRON: Digispark USB HID security awareness project"
+    git branch -M main
+    git remote add origin https://github.com/abbasinkhanbazai/ultron-digispark-awareness.git
+    git push -u origin main
+
+G3. Update after changes:
+
+    git add .
+    git commit -m "Describe your change"
+    git push
+
+------------------------------------------------------------------------------
+ PART H - TROUBLESHOOTING
+------------------------------------------------------------------------------
+
+H1. "Could not detect the port after the upload"
+    Normal for Digispark. The board has no serial/COM port. Select any COM port
+    in Tools > Port, upload again, and replug during the upload window.
+
+H2. "Device search timed out"
+    - The board was not replugged within the window.
+    - Try another USB port (USB 2.0 preferred).
+    - Avoid USB hubs and docking stations.
+    - Run PowerShell as Administrator.
+    - Reinstall the libusb-win32 bootloader driver (Part A5).
+
+H3. "Run error: Input/output error has occured"
+    The write already finished. Unplug and replug the Digispark; the sketch
+    starts automatically. Do not reflash unless the LED stays off.
+
+H4. Notepad does not open
+    - Check that Win+R is not blocked by policy.
+    - Test manually: press Win+R, type notepad, press Enter.
+    - Some corporate PCs disable the Run dialog; use a personal test PC.
+
+H5. PowerShell script does not run
+    - Test manually:
+      powershell -NoP -EP Bypass -File C:\Users\Public\Ultron\Ultron_Check.ps1
+    - Check execution policy:
+      Get-ExecutionPolicy -List
+    - If Group Policy blocks scripts, the demo PC must allow PowerShell.
+
+H6. Text types in the wrong place
+    Do not touch the keyboard/mouse while the Digispark is typing. Notepad
+    must have focus. Close other windows before plugging the board.
+
+H7. LED does not blink
+    - The on-board LED is on pin 1 on common Digispark clones.
+    - Reflash and confirm "Micronucleus done".
+    - Check the board is receiving power (USB port active).
+
+H8. Bluetooth / BTHUSB.sys crash on this laptop during flashing
+    This is a local driver issue, not a project issue. Temporarily disable
+    Bluetooth before flashing, then re-enable it:
+      Disable-PnpDevice -InstanceId "USB\VID_8087&PID_0029\5&37033362&0&10" -Confirm:$false
+      Enable-PnpDevice  -InstanceId "USB\VID_8087&PID_0029\5&37033362&0&10" -Confirm:$false
+    (Replace the instance ID with your own from Get-PnpDevice.)
+
+H9. Antivirus flags the HID automation
+    Expected for USB HID testing tools. Use only on authorized lab/test
+    machines. Add the project folder to exclusions only if your lab policy
+    allows it.
+
+------------------------------------------------------------------------------
+ PART I - SAFETY RULES (READ BEFORE THE DEMO)
+------------------------------------------------------------------------------
+
+I1. Test only on your own PC or with written permission from IBA/IT.
+I2. Tell participants it is a simulation (the warning dialog says so).
+I3. Never capture, type, or store a real password.
+I4. Do not add persistence, file collection, or network calls.
+I5. Delete Ultron_log.txt, Ultron_results.csv and Ultron_Report.html after
+    the session if required by your data policy.
+I6. The project is for security awareness education only.
+
+==============================================================================
+ END OF DOCUMENT
+==============================================================================
