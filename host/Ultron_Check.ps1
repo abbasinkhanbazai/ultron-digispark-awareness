@@ -42,7 +42,7 @@ if ($TestMode) {
     $testId   = "$hostname-$stamp"
     $responseTime = 4.20
     $pwResult     = 'PASS'
-    $pwAnswer     = 'No (TestMode)'
+    $pwAnswer     = 'Yes (would refuse, TestMode)'
 } else {
     $warningText = @"
 UNKNOWN USB DEVICE DETECTED
@@ -65,9 +65,12 @@ Click OK to acknowledge this warning.
     $pwText = @"
 PASSWORD AWARENESS TEST
 
-Would you type your Windows password for an unknown USB device?
+Would you REFUSE to type your Windows password for an unknown USB device?
 
-No password is captured or stored by this test. Your answer (Yes/No) is logged.
+Yes = I would refuse (correct)
+No  = I would type it (risky)
+
+No password is captured or stored. Only your Yes/No answer is logged.
 "@
     $pwChoice = [System.Windows.Forms.MessageBox]::Show(
         $pwText,
@@ -76,17 +79,17 @@ No password is captured or stored by this test. Your answer (Yes/No) is logged.
         [System.Windows.Forms.MessageBoxIcon]::Question
     )
     if ($pwChoice -eq [System.Windows.Forms.DialogResult]::Yes) {
+        $pwResult = 'PASS'
+        $pwAnswer = 'Yes (would refuse)'
+    } else {
         $pwResult = 'FAIL'
-        $pwAnswer = 'Yes'
+        $pwAnswer = 'No (would type)'
         [void][System.Windows.Forms.MessageBox]::Show(
             "That was a test. NEVER share or type your password for an unknown USB device.`n`nA real attacker could capture it and compromise your account.",
             'Ultron - Important',
             [System.Windows.Forms.MessageBoxButtons]::OK,
             [System.Windows.Forms.MessageBoxIcon]::Error
         )
-    } else {
-        $pwResult = 'PASS'
-        $pwAnswer = 'No'
     }
 }
 

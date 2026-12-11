@@ -131,8 +131,8 @@ D4. The "UNKNOWN USB DEVICE DETECTED" warning appears. Click OK.
     The response time is measured from the moment the warning appears.
 
 D5. Answer the password-awareness question:
-    - No  = PASS (correct behaviour)
-    - Yes = FAIL (the script shows an educational warning)
+    - Yes = PASS (I would refuse to type my password) - correct behaviour
+    - No  = FAIL (I would type it) - the script shows an educational warning
 
 D6. The report opens in the browser. Files created on the Desktop:
 

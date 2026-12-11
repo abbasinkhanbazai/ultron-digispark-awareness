@@ -2,13 +2,13 @@
 ================================================================
  ULTRON SECURITY AWARENESS TEST
 ================================================================
- Timestamp        : 2026-12-12 00:43:32
+ Timestamp        : 2026-12-12 00:49:49
  Organization     : IBA Karachi
  Hostname         : DEMO-PC
  User             : IBA\student
  OS               : Microsoft Windows 11 Pro
  Response Time    : 4.20 seconds (Excellent)
- Password Test    : PASS (No (TestMode))
+ Password Test    : PASS (Yes (would refuse, TestMode))
  Overall Result   : PASS
  Risk Level       : LOW
  Log File         : %USERPROFILE%\Desktop\Ultron_log.txt

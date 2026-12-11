@@ -16,8 +16,8 @@
 | 0:30 | Notepad opens and types | “It opened Notepad and typed this by itself. A real attacker could type commands instead.” |
 | 1:00 | Warning dialog appears | “This is our simulated Unknown USB warning. We measure how long the user takes to acknowledge it.” |
 | 1:20 | Click OK | “Response time is recorded.” |
-| 1:30 | Password question | “Would you type your Windows password for an unknown USB device? We only record Yes or No — never the password.” |
-| 1:50 | Answer No | “Correct. That is a PASS.” |
+| 1:30 | Password question | “Would you refuse to type your Windows password for an unknown USB device? We only record Yes or No — never the password.” |
+| 1:50 | Answer Yes (would refuse) | “Correct. That is a PASS.” |
 | 2:00 | Report opens | “The report shows hostname, timestamp, response time, pass rate and recommendations.” |
 | 2:30 | Show the log | “Everything is local: `Ultron_log.txt`. No network, no exfiltration.” |
 | 2:45 | Close | “The lesson: a USB device is not just storage. Never plug in a device you don’t trust.” |
